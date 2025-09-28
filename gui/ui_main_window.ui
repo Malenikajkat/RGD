@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>800</width>
+    <height>600</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Система бронирования билетов</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <layout class="QHBoxLayout" name="horizontalLayout">
+    <item>
+     <widget class="QSplitter" name="splitter">
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+      <widget class="QTableWidget" name="tbl_orders">
+       <row/>
+       <column/>
+      </widget>
+      <widget class="QTableWidget" name="tbl_schedule">
+       <row/>
+       <column/>
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QToolBar" name="toolBar">
+   <attribute name="title">
+    <string>Навигация</string>
+   </attribute>
+   <addaction name="btn_orders"/>
+   <addaction name="btn_schedule"/>
+   <addaction name="btn_help"/>
+  </widget>
+  <action name="btn_orders">
+   <property name="text">
+    <string>Заказы</string>
+   </property>
+  </action>
+  <action name="btn_schedule">
+   <property name="text">
+    <string>Расписание</string>
+   </property>
+  </action>
+  <action name="btn_help">
+   <property name="text">
+    <string>Справка</string>
+   </property>
+  </action>
+ </widget>
+ <resources/> 
+ <connections/> 
+</ui>
