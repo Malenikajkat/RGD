@@ -28,11 +28,11 @@ class TrainInfo:
 
 @dataclass
 class Ticket:
-    id_: Optional[int] = None
-    passenger_data: Optional[PassengerData] = None
-    train_info: Optional[TrainInfo] = None
-    seat_number: Optional[str] = None
-    final_price: Optional[float] = None
+    passenger_data: PassengerData
+    train_info: TrainInfo
+    seat_number: str
+    final_price: float
+    id_: Optional[int] = None  
 
     @staticmethod
     def create_ticket(

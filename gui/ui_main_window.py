@@ -35,26 +35,7 @@ class Ui_MainWindow(object):
         self.centralwidget.setObjectName(u"centralwidget")
         self.horizontalLayout = QHBoxLayout(self.centralwidget)
         self.horizontalLayout.setObjectName(u"horizontalLayout")
-        self.splitter = QSplitter(self.centralwidget)
-        self.splitter.setObjectName(u"splitter")
-        self.splitter.setOrientation(Qt.Orientation.Vertical)
-        self.tbl_orders = QTableWidget(self.splitter)
-        if (self.tbl_orders.columnCount() < 1):
-            self.tbl_orders.setColumnCount(1)
-        if (self.tbl_orders.rowCount() < 1):
-            self.tbl_orders.setRowCount(1)
-        self.tbl_orders.setObjectName(u"tbl_orders")
-        self.splitter.addWidget(self.tbl_orders)
-        self.tbl_schedule = QTableWidget(self.splitter)
-        if (self.tbl_schedule.columnCount() < 1):
-            self.tbl_schedule.setColumnCount(1)
-        if (self.tbl_schedule.rowCount() < 1):
-            self.tbl_schedule.setRowCount(1)
-        self.tbl_schedule.setObjectName(u"tbl_schedule")
-        self.splitter.addWidget(self.tbl_schedule)
-
-        self.horizontalLayout.addWidget(self.splitter)
-
+        self.horizontalLayout.setContentsMargins(-1, -1, -1, 0)
         MainWindow.setCentralWidget(self.centralwidget)
         self.toolBar = QToolBar(MainWindow)
         self.toolBar.setObjectName(u"toolBar")
@@ -68,9 +49,8 @@ class Ui_MainWindow(object):
 
         QMetaObject.connectSlotsByName(MainWindow)
 
-
     def retranslateUi(self, MainWindow):
-        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"\u0421\u0438\u0441\u0442\u0435\u043c\u0430 \u0431\u0440\u043e\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f \u0431\u0438\u043b\u0435\u0442\u043e\u0432", None))
-        self.btn_orders.setText(QCoreApplication.translate("MainWindow", u"\u0417\u0430\u043a\u0430\u0437\u044b", None))
-        self.btn_schedule.setText(QCoreApplication.translate("MainWindow", u"\u0420\u0430\u0441\u043f\u0438\u0441\u0430\u043d\u0438\u0435", None))
-        self.btn_help.setText(QCoreApplication.translate("MainWindow", u"\u0421\u043f\u0440\u0430\u0432\u043a\u0430", None))
+        MainWindow.setWindowTitle(QCoreApplication.translate("MainWindow", u"Система бронирования билетов", None))
+        self.btn_orders.setText(QCoreApplication.translate("MainWindow", u"Заказы", None))
+        self.btn_schedule.setText(QCoreApplication.translate("MainWindow", u"Расписание", None))
+        self.btn_help.setText(QCoreApplication.translate("MainWindow", u"Справка", None))

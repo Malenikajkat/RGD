@@ -36,7 +36,7 @@ class DatabaseConnector:
                 result = self.cursor.execute(query, params)
                 return result.lastrowid
         except Exception as e:
-            logger.error(f'Ошибка выполнения запроса: {e}')
+            logger.error(f'Ошибка выполнения запроса: {query}, {params}: {e}')
             return None
 
     def fetch_all(self, query: str, params: tuple = ()) -> List[tuple]:
@@ -47,7 +47,7 @@ class DatabaseConnector:
                 rows = self.cursor.fetchall()
                 return rows
         except Exception as e:
-            logger.error(f'Ошибка выборки данных: {e}')
+            logger.error(f'Ошибка выборки данных: {query}, {params}: {e}')
             return []
 
     def fetch_one(self, query: str, params: tuple = ()) -> Optional[tuple]:
@@ -58,7 +58,7 @@ class DatabaseConnector:
                 row = self.cursor.fetchone()
                 return row
         except Exception as e:
-            logger.error(f'Ошибка выборки данных: {e}')
+            logger.error(f'Ошибка выборки данных: {query}, {params}: {e}')
             return None
 
     def add_ticket(self, ticket: dict):
@@ -136,7 +136,7 @@ class DatabaseConnector:
         sql = '''
         SELECT *
         FROM tickets
-        WHERE user_id=?;
+        WHERE user_id=?;  # Убедитесь, что такая колонка действительно присутствует в схеме!
         '''
         try:
             with self.conn:

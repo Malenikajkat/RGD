@@ -2,6 +2,7 @@ from typing import List
 from models.ticket_model import Ticket, PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
+
 class TicketController:
     def __init__(self, db_connector: DatabaseConnector):
         self.db_connector = db_connector
@@ -9,11 +10,6 @@ class TicketController:
     def book_ticket(self, passenger_data: PassengerData, train_info: TrainInfo, seat_number: str, final_price: float):
         """
         Регистрация билета в базе данных.
-        
-        :param passenger_data: Объект данных пассажира
-        :param train_info: Объект информации о поезде
-        :param seat_number: Номер посадочного места
-        :param final_price: Общая сумма оплаты билета
         """
         ticket_dict = {
             'passenger_surname': passenger_data.surname,
@@ -41,8 +37,6 @@ class TicketController:
     def cancel_ticket(self, ticket_id: int):
         """
         Отмена бронирования билета по ID.
-        
-        :param ticket_id: Уникальный идентификатор билета
         """
         success = self.db_connector.cancel_ticket(ticket_id)
         if success:
@@ -53,29 +47,30 @@ class TicketController:
     def find_available_seats(self, train_id: str):
         """
         Получение списка свободных мест на указанный поезд.
-        
-        :param train_id: Идентификатор поезда
-        :return: Список доступных номеров мест
         """
         available_seats = self.db_connector.get_available_seats(train_id)
         return available_seats
 
-    def load_user_tickets(self, user_id: int) -> List[Ticket]:
+    def load_user_tickets(self, user_id: int) -> List[dict]:
         """
         Загрузка всех билетов конкретного пользователя.
-        
-        :param user_id: Идентификатор пользователя
-        :return: Список объектов Ticket
         """
         tickets = self.db_connector.get_user_tickets(user_id)
-        return tickets
+        processed_tickets = [
+            {
+                'id': t['id'],
+                'train_id': t['train_id'],  
+                'departure_station': t['departure_station'],
+                'arrival_station': t['arrival_station'],
+                'seat_number': t['place_number']
+            }
+            for t in tickets
+        ]
+        return processed_tickets
 
     def update_ticket(self, ticket_id: int, updated_data: dict):
         """
         Редактирование существующего билета.
-        
-        :param ticket_id: Идентификатор билета
-        :param updated_data: Словарь с новыми значениями для обновления
         """
         result = self.db_connector.update_ticket(ticket_id, updated_data)
         if result:
