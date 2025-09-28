@@ -125,3 +125,49 @@ class DatabaseConnector:
         except Exception as e:
             logger.error(f'Ошибка получения свободных мест: {e}')
             return []
+
+    def get_user_tickets(self, user_id: int):
+        """
+        Выборка всех билетов для заданного пользователя.
+        
+        :param user_id: идентификатор пользователя
+        :return: список билетов
+        """
+        sql = '''
+        SELECT *
+        FROM tickets
+        WHERE user_id=?;
+        '''
+        try:
+            with self.conn:
+                self.cursor.execute(sql, (user_id,))
+                rows = self.cursor.fetchall()
+                tickets = []
+                for row in rows:
+                    ticket = {
+                        'id': row[0],
+                        'passenger_surname': row[1],
+                        'passenger_name': row[2],
+                        'passenger_gender': row[3],
+                        'passenger_birthday': row[4],
+                        'document_series': row[5],
+                        'document_number': row[6],
+                        'train_id': row[7],
+                        'departure_station': row[8],
+                        'arrival_station': row[9],
+                        'departure_time': row[10],
+                        'arrival_time': row[11],
+                        'carriage_type': row[12],
+                        'carriage_number': row[13],
+                        'place_number': row[14],
+                        'privilege': row[15],
+                        'insurance': row[16],
+                        'base_fare': row[17],
+                        'vat_rate': row[18],
+                        'final_price': row[19]
+                    }
+                    tickets.append(ticket)
+                return tickets
+        except Exception as e:
+            logger.error(f'Ошибка получения билетов пользователя: {e}')
+            return []

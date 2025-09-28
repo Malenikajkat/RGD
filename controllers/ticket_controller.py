@@ -1,3 +1,4 @@
+from typing import List
 from models.ticket_model import Ticket, PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
@@ -33,7 +34,7 @@ class TicketController:
             'insurance': train_info.insurance,
             'base_fare': train_info.base_fare,
             'vat_rate': train_info.vat_rate,
-            'final_price': train_info.final_price  
+            'final_price': final_price 
         }
         self.db_connector.add_ticket(ticket_dict)
 
@@ -47,7 +48,7 @@ class TicketController:
         if success:
             print(f"Билет с ID={ticket_id} успешно отменён.")
         else:
-            print(f"Ошибка отмены билета с ID={ticket_id}")
+            print(f"Ошибка отмены билета с ID={ticket_id}. Возможно, билет уже аннулирован или не существует.")
 
     def find_available_seats(self, train_id: str):
         """
@@ -58,3 +59,26 @@ class TicketController:
         """
         available_seats = self.db_connector.get_available_seats(train_id)
         return available_seats
+
+    def load_user_tickets(self, user_id: int) -> List[Ticket]:
+        """
+        Загрузка всех билетов конкретного пользователя.
+        
+        :param user_id: Идентификатор пользователя
+        :return: Список объектов Ticket
+        """
+        tickets = self.db_connector.get_user_tickets(user_id)
+        return tickets
+
+    def update_ticket(self, ticket_id: int, updated_data: dict):
+        """
+        Редактирование существующего билета.
+        
+        :param ticket_id: Идентификатор билета
+        :param updated_data: Словарь с новыми значениями для обновления
+        """
+        result = self.db_connector.update_ticket(ticket_id, updated_data)
+        if result:
+            print(f"Билет с ID={ticket_id} успешно обновлён.")
+        else:
+            print(f"Произошла ошибка при изменении билета с ID={ticket_id}. Проверьте введённые данные.")
