@@ -2,7 +2,6 @@ from typing import List
 from models.ticket_model import Ticket, PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
-
 class TicketController:
     def __init__(self, db_connector: DatabaseConnector):
         self.db_connector = db_connector
@@ -77,3 +76,27 @@ class TicketController:
             print(f"Билет с ID={ticket_id} успешно обновлён.")
         else:
             print(f"Произошла ошибка при изменении билета с ID={ticket_id}. Проверьте введённые данные.")
+
+    def check_discount(self, passenger_data: PassengerData) -> float:
+        """
+        Проверяет, доступна ли скидка пассажиру.
+        :param passenger_data: данные пассажира
+        :return: процент скидки (float)
+        """
+        age = self.calculate_age(passenger_data.birthday)
+        if age < 18:
+            return 0.15 
+        elif age > 60:
+            return 0.10 
+        return 0.0
+
+    def calculate_age(self, birthdate_str: str) -> int:
+        """
+        Высчитывает возраст пассажира по дате рождения.
+        :param birthdate_str: Дата рождения в формате YYYY-MM-DD
+        :return: Возраст (целое число)
+        """
+        from datetime import date
+        today = date.today()
+        born = date.fromisoformat(birthdate_str)
+        return today.year - born.year - ((today.month, today.day) < (born.month, born.day))

@@ -17,8 +17,8 @@ class TrainInfo:
     arrival_station: str
     departure_time: str
     arrival_time: str
-    carriage_type: str
-    carriage_number: str
+    carriage_type: str  
+    carriage_class: str  
     place_number: str
     privilege: str
     insurance: bool

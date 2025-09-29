@@ -53,11 +53,11 @@ QCheckBox::indicator {
 }
 
 QCheckBox::indicator:unchecked {
-    image: url(:/icons/unchecked.png);
+    image: url(./icons/unchecked.png);
 }
 
 QCheckBox::indicator:checked {
-    image: url(:/icons/checked.png);
+    image: url(./icons/checked.png);
 }
 
 QGroupBox {
