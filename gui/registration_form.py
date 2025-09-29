@@ -4,7 +4,7 @@ from PyQt6.QtCore import *
 import sys
 import bcrypt
 from sqlalchemy.orm import Session
-from validation import validate_email, validate_phone
+from utils.validation import validate_email, validate_phone 
 from models import Base, User, engine, SessionLocal
 
 class RegistrationForm(QDialog):
