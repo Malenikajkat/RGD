@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QMainWindow, QPushButton, QWidget, QVBoxLayout, QMessageBox
+from PyQt6.QtWidgets import QMainWindow, QPushButton, QWidget, QVBoxLayout, QMessageBox, QLabel, QTabWidget
 from .ui_main_window import Ui_MainWindow
 from .order_form import OrderForm  
 from .schedule_viewer import ScheduleViewer 
@@ -20,34 +20,52 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(central_widget)
         self.setCentralWidget(central_widget)
 
-        login_button = QPushButton('Войти')
-        register_button = QPushButton('Зарегистрироваться')
+        self.user_status_label = QLabel("")
+        layout.addWidget(self.user_status_label)
 
-        login_button.clicked.connect(self.open_login_form)
-        register_button.clicked.connect(self.open_registration_form)
+        tab_widget = QTabWidget()
+        layout.addWidget(tab_widget)
 
-        layout.addWidget(login_button)
-        layout.addWidget(register_button)
+        tab_order = QWidget()
+        tab_order_layout = QVBoxLayout(tab_order)
+        self.order_button = QPushButton('Оформить заказ')
+        self.order_button.setEnabled(False)  
+        self.order_button.clicked.connect(self.show_orders)
+        tab_order_layout.addWidget(self.order_button)
+        tab_widget.addTab(tab_order, "Заказ")
 
-        self.ticket_controller = TicketController(db_connector=db_connector) 
-        self.user_controller = UserController(db_connector=db_connector)  
-        self.tickets_widget = TicketListWidget(parent=self, controller=self.ticket_controller)  
-        layout.addWidget(self.tickets_widget)  
-        if not self.ticket_controller:
-            print("Ошибка: контроллер билетов не создан.")
-            
-        self.current_user = {"id": 1}  
-        self.tickets_widget.current_user = self.current_user
+        tab_schedule = QWidget()
+        tab_schedule_layout = QVBoxLayout(tab_schedule)
+        self.schedule_viewer = ScheduleViewer(parent=self)
+        tab_schedule_layout.addWidget(self.schedule_viewer)
+        tab_widget.addTab(tab_schedule, "Расписание")
 
-        print("Инициализация завершилась успешно.")
+        tab_history = QWidget()
+        tab_history_layout = QVBoxLayout(tab_history)
+        self.tickets_widget = TicketListWidget(parent=self, controller=TicketController(db_connector))
+        tab_history_layout.addWidget(self.tickets_widget)
+        tab_widget.addTab(tab_history, "История билетов")
 
-        self.ui.btn_orders.triggered.connect(self.show_orders)
-        self.ui.btn_schedule.triggered.connect(self.show_schedule)
-        self.ui.btn_help.triggered.connect(self.show_help)
+        self.login_button = QPushButton('Войти')
+        self.register_button = QPushButton('Зарегистрироваться')
+        self.logout_button = QPushButton('Выйти')  
+        self.logout_button.setEnabled(False)  
+
+        self.login_button.clicked.connect(self.open_login_form)
+        self.register_button.clicked.connect(self.open_registration_form)
+        self.logout_button.clicked.connect(self.logout_user)
+
+        layout.addWidget(self.login_button)
+        layout.addWidget(self.register_button)
+        layout.addWidget(self.logout_button)
+
+        self.current_user = None
+        self.update_ui_state()
 
     def open_login_form(self):
         """Открывает форму входа."""
         login_form = LoginForm(parent=self)
+        login_form.user_logged_in.connect(self.on_user_logged_in)  
         login_form.show()
 
     def open_registration_form(self):
@@ -55,33 +73,45 @@ class MainWindow(QMainWindow):
         registration_form = RegistrationForm(parent=self)
         registration_form.show()
 
+    def on_user_logged_in(self, user_id):
+        """Обработчик события удачного входа пользователя."""
+        self.current_user = {"id": user_id}
+        self.update_ui_state()
+
+    def logout_user(self):
+        """Обрабатывает выход пользователя из системы."""
+        self.current_user = None
+        self.update_ui_state()
+
+    def update_ui_state(self):
+        """Обновляет UI в зависимости от состояния пользователя."""
+        if self.current_user:
+            self.user_status_label.setText(f"Авторизован как: {self.current_user['id']}")
+            self.order_button.setEnabled(True)
+            self.logout_button.setEnabled(True)
+        else:
+            self.user_status_label.setText("Вы не вошли в систему.")
+            self.order_button.setEnabled(False)
+            self.logout_button.setEnabled(False)
+
     def show_orders(self):
-        """Открывает форму оформления заказа"""
+        """Открывает форму оформления заказа."""
         form = OrderForm(parent=self)
         form.show()
 
     def show_schedule(self):
-        """Открывает просмотр расписания поездов"""
+        """Открывает просмотр расписания поездов."""
         viewer = ScheduleViewer(parent=self)
         viewer.resize(600, 400)  
         viewer.move(100, 100)    
         viewer.show()
 
     def show_help(self):
-        """Открывает справочную информацию"""
+        """Открывает справочную информацию."""
         help_message = (
             "Справочное руководство по работе с программой.\n\n"
-            "- Оформление заказа: нажмите \"Заказать билет\", чтобы оформить новый заказ.\n"
-            "- Просмотр расписания: нажмите \"Расписание\", чтобы увидеть расписание поездов.\n"
-            "- Профиль пользователя: здесь можно просмотреть свои личные данные."
+            "- Оформление заказа: перейдите во вкладку 'Заказ' и нажмите 'Оформить заказ'.\n"
+            "- Просмотр расписания: откройте вкладку 'Расписание'.\n"
+            "- История билетов: посмотрите историю покупок во вкладке 'История билетов'."
         )
         QMessageBox.information(self, "Помощь", help_message)
-
-    def set_current_user(self, user_id: int):
-        """
-        Устанавливает текущего активного пользователя в приложении.
-        :param user_id: ID пользователя
-        """
-        self.current_user = {"id": user_id}
-        self.tickets_widget.current_user = self.current_user
-        print(f"Текущий пользователь сменился на ID {user_id}")

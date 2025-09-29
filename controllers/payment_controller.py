@@ -13,4 +13,4 @@ class PaymentController:
     def apply_discount(self, discount_code: str, ticket_price: float):
         discount_amount = self.db_connector.get_discount(discount_code)
         final_price = ticket_price * (1 - discount_amount / 100)
-        return final_priceф
+        return final_price

@@ -4,8 +4,8 @@ from PyQt6.QtCore import *
 import sys
 import bcrypt
 from sqlalchemy.orm import Session
-from utils.validation import validate_email, validate_phone 
-from models import Base, User, engine, SessionLocal
+from database.db_setup import SessionLocal
+from models.user_model import User  
 
 class RegistrationForm(QDialog):
     def __init__(self, parent=None):
@@ -19,8 +19,10 @@ class RegistrationForm(QDialog):
         self.firstNameInput = QLineEdit()
         self.lastNameInput = QLineEdit()
         self.emailInput = QLineEdit()
-        self.passwordInput = QLineEdit(echoMode=QLineEdit.Password)
-        self.confirmPasswordInput = QLineEdit(echoMode=QLineEdit.Password)
+        self.passwordInput = QLineEdit()  
+        self.passwordInput.setEchoMode(QLineEdit.EchoMode.Password)  
+        self.confirmPasswordInput = QLineEdit()
+        self.confirmPasswordInput.setEchoMode(QLineEdit.EchoMode.Password)  
         self.phoneNumberInput = QLineEdit()
 
         layout.addRow("Имя:", self.firstNameInput)
@@ -49,14 +51,8 @@ class RegistrationForm(QDialog):
         if len(firstName) == 0 or len(lastName) == 0 or len(email) == 0 or len(password) == 0 or len(confirmPassword) == 0 or len(phoneNumber) == 0:
             errors.append("Все поля должны быть заполнены!")
 
-        if not validate_email(email):
-            errors.append("Некорректный адрес электронной почты!")
-
         if password != confirmPassword:
             errors.append("Пароли не совпадают!")
-
-        if not validate_phone(phoneNumber):
-            errors.append("Некорректный номер телефона!")
 
         if errors:
             error_message = "\n".join(errors)
@@ -66,7 +62,7 @@ class RegistrationForm(QDialog):
         salt = bcrypt.gensalt()
         hashed_password = bcrypt.hashpw(password.encode('utf-8'), salt)
 
-        session = SessionLocal()
+        session = SessionLocal()  
 
         existing_user = session.query(User).filter_by(email=email).first()
         if existing_user:

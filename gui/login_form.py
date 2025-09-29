@@ -4,9 +4,12 @@ from PyQt6.QtCore import *
 import sys
 import bcrypt
 from sqlalchemy.orm import Session
-from models import User, engine, SessionLocal
+from models.user_model import User  
+from database.db_setup import SessionLocal  
 
 class LoginForm(QDialog):
+    user_logged_in = pyqtSignal(int)  
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Вход в систему")
@@ -16,7 +19,8 @@ class LoginForm(QDialog):
         layout = QFormLayout()
 
         self.emailInput = QLineEdit()
-        self.passwordInput = QLineEdit(echoMode=QLineEdit.Password)
+        self.passwordInput = QLineEdit()
+        self.passwordInput.setEchoMode(QLineEdit.EchoMode.Password)
 
         layout.addRow("E-mail:", self.emailInput)
         layout.addRow("Пароль:", self.passwordInput)
@@ -46,6 +50,7 @@ class LoginForm(QDialog):
             QMessageBox.warning(self, "Ошибка", "Неверный пароль!")
             return
 
+        self.user_logged_in.emit(user.id)
         QMessageBox.information(self, "Успех", f"Вход выполнен успешно!\nДобро пожаловать, {user.first_name} {user.last_name}")
         self.accept()
 
