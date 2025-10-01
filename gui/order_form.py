@@ -332,7 +332,7 @@ class OrderForm(QDialog):
 
         linen_fee = LINEN_FEE.get(wagon_category, 0) if passenger_data['linen'] else 0
         baggage_fee = self.calculate_baggage_fee() if passenger_data['baggage'] else 0
-        animal_transport_fee = ANIMAL_TRANSPORT_FEES.get("До 1000 км") if passenger_data['animal'] else 0  # пример стоимости
+        animal_transport_fee = ANIMAL_TRANSPORT_FEES.get("До 1000 км") if passenger_data['animal'] else 0  
         extra_hand_luggage_fee = EXTRA_HAND_LUGGAGE_FEE_PERCENT * base_price if passenger_data['baggage'] else 0
         total_cost = base_price + taxes_and_fees + linen_fee + baggage_fee + animal_transport_fee + extra_hand_luggage_fee
 
