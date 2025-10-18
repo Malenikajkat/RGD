@@ -1,4 +1,4 @@
-from PyQt6.QtWidgets import QMainWindow, QPushButton, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QMessageBox, QLabel, QTabWidget, QLineEdit, QTreeWidget, QTreeWidgetItem, QHeaderView
+from PyQt6.QtWidgets import *
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QPixmap, QIcon
 from gui.ui_main_window import Ui_MainWindow
@@ -26,60 +26,49 @@ class MainWindow(QMainWindow):
         self.layout = QVBoxLayout(central_widget)  
         self.setCentralWidget(central_widget)
 
-        # Заголовок и сообщение приветствия
         self.title_label = QLabel("Система бронирования билетов")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title_label.setStyleSheet("font-size: 24pt; color: navy;")
         self.layout.addWidget(self.title_label)
 
-        # Создание TabBar для основных функций
         self.tab_widget = QTabWidget()
         self.tab_widget.addTab(OrderForm(controller=self.ticket_controller), "Оформление заказа")
         self.tab_widget.addTab(ScheduleViewer(controller=self.ticket_controller), "Просмотр расписания")
         self.tab_widget.addTab(TicketListWidget(controller=self.ticket_controller), "История билетов")
         self.tab_widget.addTab(LoginForm(controller=self.user_controller), "Авторизация")
         self.tab_widget.addTab(RegistrationForm(controller=self.user_controller), "Регистрация")
-        self.tab_widget.setCurrentIndex(0)  # По умолчанию активирована первая вкладка
+        self.tab_widget.setCurrentIndex(0)  
 
-        # Панель справа с действиями
         right_panel_buttons = QVBoxLayout()
         self.login_button = QPushButton("Войти")
         self.register_button = QPushButton("Зарегистрироваться")
         self.logout_button = QPushButton("Выйти")
         self.help_button = QPushButton("Справка")
-        self.settings_button = QPushButton("Настройки")  # Новая кнопка!
+        self.settings_button = QPushButton("Настройки")  
 
-        # Обработчики кликов
         self.login_button.clicked.connect(self.open_login_form)
         self.register_button.clicked.connect(self.open_registration_form)
         self.logout_button.clicked.connect(self.logout_user)
         self.help_button.clicked.connect(self.show_help)
-        self.settings_button.clicked.connect(self.open_settings_dialog)  # Связали кнопку с обработчиком
+        self.settings_button.clicked.connect(self.open_settings_dialog)  
 
-        # Добавляем кнопку настроек в список
         right_panel_buttons.addWidget(self.settings_button)
 
-        # Остальные кнопки добавляем в тот же порядок
         right_panel_buttons.addWidget(self.login_button)
         right_panel_buttons.addWidget(self.register_button)
         right_panel_buttons.addWidget(self.logout_button)
         right_panel_buttons.addWidget(self.help_button)
 
-        # Расположение панели справа
         button_panel = QWidget()
         button_panel.setFixedWidth(200)
         button_panel.setLayout(right_panel_buttons)
         button_panel.setStyleSheet("background-color: lightgray;")
 
-        # Размещение панелей слева и справа
         left_right_layout = QHBoxLayout()
         left_right_layout.addWidget(self.tab_widget)
         left_right_layout.addWidget(button_panel)
 
-        # Добавляем всё в общий макет
         self.layout.addLayout(left_right_layout)
-
-        # Текущие состояние и логика обновления UI
         self.current_user = None
         self.update_ui_state()
 
@@ -102,7 +91,7 @@ class MainWindow(QMainWindow):
 
     def update_ui_state(self):
         if self.current_user:
-            self.title_label.setText(f"Приветствуем вас, {self.current_user['id']}")  # Отображаем ID пользователя временно
+            self.title_label.setText(f"Приветствуем вас, {self.current_user['id']}")  
             self.login_button.hide()
             self.register_button.hide()
             self.logout_button.show()

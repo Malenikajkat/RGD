@@ -14,15 +14,12 @@ class EditOrderForm(QDialog):
 
     def initUI(self):
         layout = QFormLayout()
-
-        # Загрузка существующего заказа
         ticket = self.controller.load_ticket(self.ticket_id)
         if ticket is None:
             QMessageBox.warning(self, "Ошибка", "Заказ не найден.")
             self.reject()
             return
 
-        # Поля для редактирования
         self.surnameInput = QLineEdit(ticket['passenger_surname'])  # изменено на ['ключ']
         self.nameInput = QLineEdit(ticket['passenger_name'])
         self.trainIdInput = QLineEdit(str(ticket['train_id']))  # ключи в квадратных скобках
@@ -38,8 +35,6 @@ class EditOrderForm(QDialog):
         layout.addRow("Номер места:", self.placeIdInput)
         layout.addRow("Базовая стоимость:", self.baseFareInput)
         layout.addRow("Окончательная стоимость:", self.finalPriceInput)
-
-        # Кнопка сохранить
         saveButton = QPushButton("Сохранить изменения")
         saveButton.clicked.connect(self.saveChanges)
         layout.addRow(saveButton)
@@ -47,7 +42,6 @@ class EditOrderForm(QDialog):
         self.setLayout(layout)
 
     def saveChanges(self):
-        # Извлекаем данные из полей
         surname = self.surnameInput.text().strip()
         name = self.nameInput.text().strip()
         train_id = int(self.trainIdInput.text().strip())
@@ -55,8 +49,6 @@ class EditOrderForm(QDialog):
         place_id = int(self.placeIdInput.text().strip())
         base_fare = float(self.baseFareInput.text().strip())
         final_price = float(self.finalPriceInput.text().strip())
-
-        # Применяем изменения
         updated_data = {
             "passenger_surname": surname,
             "passenger_name": name,
@@ -67,7 +59,6 @@ class EditOrderForm(QDialog):
             "final_price": final_price
         }
 
-        # Отправляем изменения контроллеру
         success = self.controller.update_ticket(self.ticket_id, updated_data)
         if success:
             QMessageBox.information(self, "Успех", "Данные успешно обновлены.")

@@ -11,7 +11,6 @@ from controllers.ticket_controller import TicketController
 from models.ticket_model import PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
-# Константы
 COEF_WAGON = {
     "СВ": 2.5,
     "Купе": 1.5,
@@ -70,7 +69,6 @@ class OrderForm(QDialog):
         scroll_area.setWidgetResizable(True)
         layout = QGridLayout(scroll_widget)
 
-        # Маршрут
         route_groupbox = QGroupBox("Маршрут")
         route_layout = QGridLayout()
         self.departure_station_label = QLabel("Станция отправления:")
@@ -85,7 +83,6 @@ class OrderForm(QDialog):
         route_groupbox.setLayout(route_layout)
         layout.addWidget(route_groupbox, 0, 0, 1, 2)
 
-        # Персональные данные
         personal_groupbox = QGroupBox("Персональные данные")
         personal_layout = QGridLayout()
         self.surname_label = QLabel("Фамилия:")
@@ -149,7 +146,6 @@ class OrderForm(QDialog):
         personal_groupbox.setLayout(personal_layout)
         layout.addWidget(personal_groupbox, 1, 0, 1, 2)
 
-        # Поезд и вагон
         train_groupbox = QGroupBox("Поезд и вагон")
         train_layout = QGridLayout()
         self.train_name_label = QLabel("Поезд:")
@@ -176,7 +172,6 @@ class OrderForm(QDialog):
         train_groupbox.setLayout(train_layout)
         layout.addWidget(train_groupbox, 3, 0, 1, 2)
 
-        # Время движения
         datetime_groupbox = QGroupBox("Время движения")
         datetime_layout = QGridLayout()
         self.departure_date_label = QLabel("Дата отправления:")
@@ -203,7 +198,6 @@ class OrderForm(QDialog):
         datetime_groupbox.setLayout(datetime_layout)
         layout.addWidget(datetime_groupbox, 4, 0, 1, 2)
 
-        # Дополнительные услуги
         services_groupbox = QGroupBox("Дополнительные услуги")
         services_layout = QHBoxLayout()
         self.linen_checkbox = QCheckBox("Комплект постельного белья")
@@ -215,7 +209,6 @@ class OrderForm(QDialog):
         services_groupbox.setLayout(services_layout)
         layout.addWidget(services_groupbox, 5, 0, 1, 2)
 
-        # Льготы
         privilege_groupbox = QGroupBox("Льготы")
         privilege_layout = QVBoxLayout()
         self.privilege_none_radio = QRadioButton("Нет льготы")
@@ -231,11 +224,9 @@ class OrderForm(QDialog):
         privilege_groupbox.setLayout(privilege_layout)
         layout.addWidget(privilege_groupbox, 6, 0, 1, 2)
 
-        # Страхование
         self.insurance_checkbox = QCheckBox("Страховка (+200 руб.)")
         layout.addWidget(self.insurance_checkbox, 7, 0, 1, 2)
 
-        # Стоимость
         price_groupbox = QGroupBox("Итоговая стоимость")
         price_layout = QGridLayout()
         self.ticket_price_label = QLabel("Цена билета:")
@@ -245,18 +236,15 @@ class OrderForm(QDialog):
         price_groupbox.setLayout(price_layout)
         layout.addWidget(price_groupbox, 8, 0, 1, 2)
 
-        # Ставка НДС
         self.vat_rate_label = QLabel("Ставка НДС (%):")
         self.vat_rate_input = QLineEdit()
         layout.addWidget(self.vat_rate_label, 9, 0)
         layout.addWidget(self.vat_rate_input, 9, 1)
 
-        # Кнопка подтверждения заказа
         submit_button = QPushButton("Подтвердить заказ")
         submit_button.clicked.connect(self.submit_order)
         layout.addWidget(submit_button, 10, 0, 1, 2)
 
-        # Основная вертикальная компоновка
         vlayout = QVBoxLayout(self)
         vlayout.addWidget(scroll_area)
         self.update_place_numbers()
@@ -316,14 +304,11 @@ class OrderForm(QDialog):
             'carriage_number': self.carriage_number_input.text(),  
         }
 
-        # Получаем уникальный номер билета
         ticket_id = self.generate_unique_ticket_id()
 
-        # Вычисляем полную стоимость билета
         total_cost = self.calculate_total_cost(passenger_data)
         passenger_data['total_cost'] = total_cost
 
-        # Формируем объекты модели
         passenger_data_obj = PassengerData(**{
             'surname': passenger_data['surname'], 
             'name': passenger_data['name'], 
@@ -353,16 +338,14 @@ class OrderForm(QDialog):
             'carriage_id': carriage_id  
         })
 
-        # Используем контроллер для регистрации билета
         ticket_id = self.controller.book_ticket(passenger_data_obj, train_info_obj, passenger_data['place_number'], total_cost)
         print(f"ID забронированного билета: {ticket_id}")
 
-        # Экспорт в PDF
         self.export_to_pdf(passenger_data, ticket_id)
 
     def calculate_total_cost(self, passenger_data):
         """Рассчет полной стоимости билета."""
-        base_price = 1000  # Тестовая сумма
+        base_price = 1000  
         vat_rate = passenger_data['vat_rate']
         insurance_cost = INSURANCE_COST if passenger_data['insurance'] else 0
         taxes_and_fees = base_price * (vat_rate / 100) + insurance_cost

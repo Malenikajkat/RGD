@@ -10,7 +10,7 @@ from models.user_model import User
 class RegistrationForm(QDialog):
     def __init__(self, parent=None, controller=None):
         super().__init__(parent)
-        self.controller = controller  # получаем контроллер
+        self.controller = controller  
         self.setWindowTitle("Регистрация пользователя")
         self.initUI()
 

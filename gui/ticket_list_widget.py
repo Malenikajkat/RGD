@@ -1,8 +1,8 @@
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 from controllers.ticket_controller import TicketController
-from .edit_order_form import EditOrderForm  # импортируем форму редактирования
-from .cancel_order_form import CancelOrderForm  # импортируем форму отмены
+from .edit_order_form import EditOrderForm  
+from .cancel_order_form import CancelOrderForm 
 
 class TicketListWidget(QWidget):
     def __init__(self, parent=None, controller=None):
@@ -40,7 +40,6 @@ class TicketListWidget(QWidget):
             self._tickets_map = {}
             
             for idx, ticket in enumerate(tickets):
-                # Формат строки отображаемого элемента списка
                 item_text = f"""
                 ID: {ticket['id']}
                 Фамилия пассажира: {ticket['passenger_surname']}, Имя: {ticket['passenger_name']},
@@ -54,8 +53,7 @@ class TicketListWidget(QWidget):
                 item.setData(Qt.ItemDataRole.UserRole, ticket['id'])
                 self.list_widget.addItem(item)
                 self._tickets_map[ticket['id']] = ticket
-                
-            # Принудительное обновление интерфейса
+
             self.list_widget.update()
         else:
             print("Контроллер не настроен.")
@@ -66,7 +64,6 @@ class TicketListWidget(QWidget):
             ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)
             ticket = self._tickets_map.get(ticket_id)
             if ticket:
-                # Открытие формы редактирования
                 edit_form = EditOrderForm(self, controller=self.controller, ticket_id=ticket_id)
                 edit_form.exec()
             else:
@@ -80,7 +77,6 @@ class TicketListWidget(QWidget):
             ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)
             ticket = self._tickets_map.get(ticket_id)
             if ticket:
-                # Открытие формы отмены
                 cancel_form = CancelOrderForm(self, controller=self.controller, ticket_id=ticket_id)
                 cancel_form.exec()
             else:

@@ -16,8 +16,6 @@ class CancelOrderForm(QDialog):
 
         label = QLabel("Вы уверены, что хотите отменить заказ?\nДанная операция необратима.")
         layout.addWidget(label)
-
-        # Использование StandardButton.Ok и StandardButton.Cancel
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.accepted.connect(self.cancelOrder)
         buttons.rejected.connect(self.reject)
@@ -26,7 +24,6 @@ class CancelOrderForm(QDialog):
         self.setLayout(layout)
 
     def cancelOrder(self):
-        # Удаляем заказ через контроллер
         success = self.controller.cancel_ticket(self.ticket_id)
         if success:
             QMessageBox.information(self, "Успех", "Заказ успешно отменён.")

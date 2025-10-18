@@ -5,8 +5,7 @@ from database.db_setup import engine, SessionLocal
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import IntegrityError
 
-# Настройка логирования
-logging.basicConfig(level=logging.DEBUG)  # DEBUG режим удобен для разработки
+logging.basicConfig(level=logging.DEBUG)  
 logger = logging.getLogger(__name__)
 
 Session = sessionmaker(bind=engine)
@@ -29,7 +28,7 @@ def session_scope():
 class DatabaseConnector:
     @staticmethod
     def initialize_schema():
-        from database.models import Base
+        from database.db_setup import Base
         Base.metadata.create_all(engine)
 
     @staticmethod

@@ -12,7 +12,7 @@ class LoginForm(QDialog):
 
     def __init__(self, parent=None, controller=None):
         super().__init__(parent)
-        self.controller = controller  # принимаем контроллер
+        self.controller = controller  
         self.setWindowTitle("Вход в систему")
         self.initUI()
 

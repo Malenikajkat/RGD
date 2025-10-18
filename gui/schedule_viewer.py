@@ -70,7 +70,7 @@ class ScheduleViewer(QWidget):
 
         print(f"Происходит поиск поездов из '{origin}' в '{destination}', дата отправления: {selected_date}.")
         departures = self.schedule_controller.fetch_train_departures(origin, destination, selected_date)
-        print(f"Количество поездов найдено: {len(departures)}")  # Добавлен временный лог
+        print(f"Количество поездов найдено: {len(departures)}")  
         self.update_schedule(departures)
 
     
