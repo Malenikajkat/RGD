@@ -20,9 +20,9 @@ class EditOrderForm(QDialog):
             self.reject()
             return
 
-        self.surnameInput = QLineEdit(ticket['passenger_surname'])  # изменено на ['ключ']
+        self.surnameInput = QLineEdit(ticket['passenger_surname'])  
         self.nameInput = QLineEdit(ticket['passenger_name'])
-        self.trainIdInput = QLineEdit(str(ticket['train_id']))  # ключи в квадратных скобках
+        self.trainIdInput = QLineEdit(str(ticket['train_id']))  
         self.carriageIdInput = QLineEdit(str(ticket['carriage_id']))
         self.placeIdInput = QLineEdit(str(ticket['place_id']))
         self.baseFareInput = QLineEdit(str(ticket['base_fare']))
