@@ -3,7 +3,7 @@ from models.ticket_model import Ticket, PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
 class TicketController:
-    def __init__(self, db_connector: DatabaseConnector):
+    def __init__(self, db_connector):
         self.db_connector = db_connector
 
     def book_ticket(self, passenger_data: PassengerData, train_info: TrainInfo, seat_number: str, final_price: float):
@@ -73,3 +73,10 @@ class TicketController:
         today = date.today()
         born = date.fromisoformat(birthdate_str)
         return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
+    def load_ticket(self, ticket_id):
+        """
+        Загружает информацию о билете по его идентификатору.
+        """
+        ticket = self.db_connector.get_ticket_by_id(ticket_id)
+        return ticket

@@ -5,7 +5,8 @@ from database.db_setup import engine, SessionLocal
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.exc import IntegrityError
 
-logging.basicConfig(level=logging.INFO)
+# Настройка логирования
+logging.basicConfig(level=logging.DEBUG)  # DEBUG режим удобен для разработки
 logger = logging.getLogger(__name__)
 
 Session = sessionmaker(bind=engine)
@@ -18,10 +19,10 @@ def session_scope():
         session.commit()
     except IntegrityError as ie:
         session.rollback()
-        logger.error(f"Произошло нарушение целостности данных: {ie}")
+        logger.error(f"Ошибка целостности данных: {ie}", exc_info=True)
     except Exception as e:
         session.rollback()
-        logger.error(f"Возникла ошибка при выполнении транзакции: {e}")
+        logger.error(f"Ошибка при выполнении транзакции: {e}", exc_info=True)
     finally:
         session.close()
 
@@ -102,9 +103,10 @@ class DatabaseConnector:
 
     @staticmethod
     def update_ticket(ticket_id: int, updated_data: dict):
-        update_sql = '''
-        UPDATE tickets SET {} WHERE id=:ticket_id;
-        '''.format(', '.join([f'{key}=:{key}' for key in updated_data]))
+        keys = ', '.join([f'{k}=:{k}' for k in updated_data])
+        update_sql = f'''
+        UPDATE tickets SET {keys} WHERE id=:ticket_id;
+        '''
         with session_scope() as session:
             result = session.execute(text(update_sql), {**updated_data, 'ticket_id': ticket_id})
             return bool(result.rowcount)
@@ -119,3 +121,16 @@ class DatabaseConnector:
         with session_scope() as session:
             result = session.execute(text(select_sql), {'number': place_number_clean, 'carriage_id': carriage_id})
             return result.scalars().first()
+
+    @staticmethod
+    def get_ticket_by_id(ticket_id):
+        """
+        Возвращает информацию о билете по его идентификатору.
+        """
+        select_sql = '''
+        SELECT * FROM tickets WHERE id=:ticket_id;
+        '''
+        with session_scope() as session:
+            result = session.execute(text(select_sql), {'ticket_id': ticket_id})
+            columns = result.keys()
+            return {col: value for col, value in zip(columns, next(iter(result)))}

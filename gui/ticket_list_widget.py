@@ -1,7 +1,8 @@
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
 from controllers.ticket_controller import TicketController
-
+from .edit_order_form import EditOrderForm  # импортируем форму редактирования
+from .cancel_order_form import CancelOrderForm  # импортируем форму отмены
 
 class TicketListWidget(QWidget):
     def __init__(self, parent=None, controller=None):
@@ -50,7 +51,7 @@ class TicketListWidget(QWidget):
                 Базовая стоимость: {ticket['base_fare']}, НДС ставка: {ticket['vat_rate']}, Итоговая цена: {ticket['final_price']}
                 """
                 item = QListWidgetItem(item_text.strip())
-                item.setData(Qt.ItemDataRole.UserRole, ticket['id'])  # Исправлено тут
+                item.setData(Qt.ItemDataRole.UserRole, ticket['id'])
                 self.list_widget.addItem(item)
                 self._tickets_map[ticket['id']] = ticket
                 
@@ -62,10 +63,12 @@ class TicketListWidget(QWidget):
     def on_edit_clicked(self):
         selected_item = self.list_widget.currentItem()
         if selected_item:
-            ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)  # Исправлено тут
+            ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)
             ticket = self._tickets_map.get(ticket_id)
             if ticket:
-                print(f"Открываем окно редактирования билета с ID {ticket_id}")
+                # Открытие формы редактирования
+                edit_form = EditOrderForm(self, controller=self.controller, ticket_id=ticket_id)
+                edit_form.exec()
             else:
                 print("Билет не найден.")
         else:
@@ -74,10 +77,12 @@ class TicketListWidget(QWidget):
     def on_cancel_clicked(self):
         selected_item = self.list_widget.currentItem()
         if selected_item:
-            ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)  # Исправлено тут
+            ticket_id = selected_item.data(Qt.ItemDataRole.UserRole)
             ticket = self._tickets_map.get(ticket_id)
             if ticket:
-                print(f"Запущено удаление билета с ID {ticket_id}")
+                # Открытие формы отмены
+                cancel_form = CancelOrderForm(self, controller=self.controller, ticket_id=ticket_id)
+                cancel_form.exec()
             else:
                 print("Билет не найден.")
         else:
