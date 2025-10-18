@@ -171,6 +171,32 @@ QScrollArea QScrollBar::left-arrow:horizontal, QScrollArea QScrollBar::right-arr
 QScrollArea QScrollBar::add-page:horizontal, QScrollArea QScrollBar::sub-page:horizontal {
     background: none;
 }
+
+#icon-buttons-container {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+}
+
+.icon-button {
+    background-color: transparent;
+    border: none;
+    padding: 5px;
+    margin: 5px;
+}
+
+.icon-button:hover {
+    background-color: rgba(0, 0, 0, 0.1); /* полупрозрачный фон при наведении */
+}
+
+.icon-button:focus {
+    outline: none;
+}
+
+.icon-button img {
+    max-width: 100px;
+    max-height: 100px;
+}
 """
 
 def apply_styles(app):

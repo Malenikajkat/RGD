@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from typing import Optional
 
-
 @dataclass
 class PassengerData:
     surname: str
@@ -18,14 +17,16 @@ class TrainInfo:
     arrival_station: str
     departure_time: str
     arrival_time: str
-    carriage_type: str  
-    carriage_class: str  
+    carriage_type: str
+    carriage_class: str
     place_number: str
     privilege: str
     insurance: bool
     base_fare: float
     vat_rate: float
-    final_price: float  
+    final_price: float
+    carriage_number: str  
+    carriage_id: int 
 
 @dataclass
 class Ticket:
@@ -33,7 +34,7 @@ class Ticket:
     train_info: TrainInfo
     seat_number: str
     final_price: float
-    id_: Optional[int] = None  
+    id_: Optional[int] = None
 
     @staticmethod
     def create_ticket(
@@ -42,15 +43,6 @@ class Ticket:
         seat_number: str,
         final_price: float
     ):
-        """
-        Создание нового билета с подробностями пассажира и поездной информацией.
-        
-        :param passenger_data: Данные пассажира
-        :param train_info: Информация о рейсе
-        :param seat_number: Номер места
-        :param final_price: Итоговая стоимость проезда
-        :return: Новый объект класса Ticket
-        """
         return Ticket(
             passenger_data=passenger_data,
             train_info=train_info,

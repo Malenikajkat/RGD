@@ -19,12 +19,8 @@ def session_scope():
         session.close()
 
 class DatabaseConnector:
-    def __init__(self):
-        pass
-
     @staticmethod
     def initialize_schema():
-        """Создать схему базы данных (таблицы и индексы)"""
         schema_sql = '''
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,7 +33,7 @@ class DatabaseConnector:
             active BOOLEAN DEFAULT TRUE,
             roles TEXT
         );
-
+        
         CREATE TABLE IF NOT EXISTS trains (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL UNIQUE,
@@ -48,7 +44,7 @@ class DatabaseConnector:
             duration INT GENERATED ALWAYS AS ((julianday(arrival_time) - julianday(departure_time)) * 24 * 60) VIRTUAL,
             price_per_km REAL DEFAULT 0
         );
-
+        
         CREATE TABLE IF NOT EXISTS carriages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             type TEXT CHECK(type IN ('СВ', 'Купе', 'Плацкарт')) NOT NULL,
@@ -56,17 +52,16 @@ class DatabaseConnector:
             train_id INTEGER REFERENCES trains(id) ON DELETE CASCADE,
             UNIQUE(number, train_id)
         );
-
+        
         CREATE TABLE IF NOT EXISTS places (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             number INTEGER NOT NULL,
             carriage_id INTEGER REFERENCES carriages(id) ON DELETE CASCADE,
             UNIQUE(number, carriage_id)
         );
-
+        
         CREATE TABLE IF NOT EXISTS tickets (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER REFERENCES users(id),
             passenger_surname TEXT NOT NULL,
             passenger_name TEXT NOT NULL,
             passenger_gender TEXT NOT NULL,
@@ -88,7 +83,6 @@ class DatabaseConnector:
         CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
         CREATE INDEX IF NOT EXISTS idx_trains_departure ON trains(departure_time);
         CREATE INDEX IF NOT EXISTS idx_tickets_train ON tickets(train_id);
-        CREATE INDEX IF NOT EXISTS idx_tickets_user ON tickets(user_id);
         CREATE INDEX IF NOT EXISTS idx_places_carriage ON places(carriage_id);
         '''
 
@@ -98,13 +92,6 @@ class DatabaseConnector:
 
     @staticmethod
     def register_user(user_data: dict):
-        """
-        Регистрация нового пользователя.
-        Аргументы:
-        - user_data: словарь с параметрами для создания пользователя.
-        Возвращает:
-        - ID зарегистрированного пользователя или None в случае ошибки.
-        """
         insert_sql = '''
         INSERT INTO users (first_name, last_name, email, password_hash, phone_number)
         VALUES (:first_name, :last_name, :email, :password_hash, :phone_number)
@@ -117,14 +104,6 @@ class DatabaseConnector:
 
     @staticmethod
     def authenticate_user(email: str, password_hash: str):
-        """
-        Проверка наличия пользователя по email и hash-паролю.
-        Аргументы:
-        - email: Email пользователя.
-        - password_hash: Hash-пароль пользователя.
-        Возвращает:
-        - ID пользователя или None, если пользователь не найден.
-        """
         select_sql = '''
         SELECT id FROM users WHERE email=:email AND password_hash=:password_hash LIMIT 1;
         '''
@@ -135,20 +114,13 @@ class DatabaseConnector:
 
     @staticmethod
     def add_ticket(ticket_data: dict):
-        """
-        Добавляет билет в базу данных.
-        Аргументы:
-        - ticket_data: словарь с информацией о билете.
-        Возвращает:
-        - ID созданного билета или None в случае ошибки.
-        """
         insert_sql = '''
         INSERT INTO tickets (
-            user_id, passenger_surname, passenger_name, passenger_gender, passenger_birthday,
+            passenger_surname, passenger_name, passenger_gender, passenger_birthday,
             document_series, document_number, train_id, carriage_id, place_id,
             privilege, insurance, base_fare, vat_rate, final_price
         ) VALUES (
-            :user_id, :passenger_surname, :passenger_name, :passenger_gender, :passenger_birthday,
+            :passenger_surname, :passenger_name, :passenger_gender, :passenger_birthday,
             :document_series, :document_number, :train_id, :carriage_id, :place_id,
             :privilege, :insurance, :base_fare, :vat_rate, :final_price
         ) RETURNING id;
@@ -160,13 +132,6 @@ class DatabaseConnector:
 
     @staticmethod
     def cancel_ticket(ticket_id: int):
-        """
-        Удаляет билет из базы данных.
-        Аргументы:
-        - ticket_id: идентификатор билета.
-        Возвращает:
-        - True, если удаление прошло успешно, иначе False.
-        """
         delete_sql = '''
         DELETE FROM tickets WHERE id=:ticket_id;
         '''
@@ -177,13 +142,6 @@ class DatabaseConnector:
 
     @staticmethod
     def get_available_seats(train_id: int):
-        """
-        Получает список свободных мест для указанного поезда.
-        Аргументы:
-        - train_id: идентификатор поезда.
-        Возвращает:
-        - Список номеров свободных мест.
-        """
         select_sql = '''
         SELECT p.number 
         FROM places p
@@ -197,21 +155,33 @@ class DatabaseConnector:
             return [row[0] for row in result.all()]
 
     @staticmethod
-    def get_user_tickets(user_id: int):
-        """
-        Получает список билетов пользователя.
-        Аргументы:
-        - user_id: идентификатор пользователя.
-        Возвращает:
-        - Список словарей с деталями билетов.
-        """
+    def get_all_tickets():
         select_sql = '''
-        SELECT t.*
-        FROM tickets t
-        WHERE t.user_id=:user_id;
+        SELECT t.* 
+        FROM tickets t;
         '''
 
         with session_scope() as session:
-            result = session.execute(text(select_sql), {'user_id': user_id})
+            result = session.execute(text(select_sql))
             columns = result.keys()
             return [{col: value for col, value in zip(columns, row)} for row in result.all()]
+
+    @staticmethod
+    def update_ticket(ticket_id: int, updated_data: dict):
+        update_sql = '''
+        UPDATE tickets SET {} WHERE id=:ticket_id;
+        '''.format(', '.join([f'{key}=:{key}' for key in updated_data]))
+
+        with session_scope() as session:
+            result = session.execute(text(update_sql), {**updated_data, 'ticket_id': ticket_id})
+            return bool(result.rowcount)
+
+    @staticmethod
+    def get_place_id_by_number(place_number: str, carriage_id: int):
+        select_sql = '''
+        SELECT id FROM places WHERE number=:number AND carriage_id=:carriage_id;
+        '''
+
+        with session_scope() as session:
+            result = session.execute(text(select_sql), {'number': place_number, 'carriage_id': carriage_id})
+            return result.scalars().first()

@@ -8,6 +8,28 @@ from utils.styles import apply_styles
 from database.db_setup import engine, Base
 from database.db_connector import DatabaseConnector
 
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
+API_KEY = os.getenv('RAILWAY_API_KEY')
+DATABASE_URI = os.getenv('DATABASE_URI')
+
+def main():
+    logging.basicConfig(level=logging.INFO)
+    log = logging.getLogger(__name__)
+    log.info("Запуск приложения...")
+
+    # Создать схему базы данных
+    Base.metadata.create_all(engine)
+
+    # Создание экземпляра главного окна
+    app = QApplication(sys.argv)
+    main_window = MainWindow(DatabaseConnector())
+    main_window.show()
+
+    sys.exit(app.exec())
+
 setup_logging()
 log = logging.getLogger(__name__)
 
@@ -39,7 +61,7 @@ def main():
         sys.exit(1)
 
     try:
-        connector = DatabaseConnector()
+        connector = DatabaseConnector()  
         log.info("Успешное подключение к базе данных.")
     except Exception as e:
         log.error(f"Ошибка при подключении к базе данных: {e}.")
@@ -53,10 +75,6 @@ def main():
     log.info("Главное окно открыто.")
 
     exit_code = app.exec()
-
-    if hasattr(connector, 'close_connection'):
-        connector.close_connection()
-        log.info("Связь с базой данных закрыта.")
 
     log.info(f"Приложение завершено с кодом выхода: {exit_code}")
     sys.exit(exit_code)
