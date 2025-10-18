@@ -11,7 +11,7 @@ from controllers.ticket_controller import TicketController
 from models.ticket_model import PassengerData, TrainInfo
 from database.db_connector import DatabaseConnector
 
-
+# Константы
 COEF_WAGON = {
     "СВ": 2.5,
     "Купе": 1.5,
@@ -32,8 +32,6 @@ DISCOUNTS = {
     "Disabled": 0.3
 }
 
-OCCUPIED_PLACES = {}
-
 LINEN_FEE = {
     "Плацкарт": 232.60,
     "Купе": 256,     
@@ -42,18 +40,6 @@ LINEN_FEE = {
     "СВ_фирменный": 592,    
     "Люкс": 1186    
 }
-
-LOST_TICKET_FEE = 376.60
-REISSUE_TICKET_FEE = 222.70
-REFUND_TICKET_FEE = 3.20
-
-GROUP_RESERVATION_CHILDREN = 134.30
-GROUP_RESERVATION_ADULTS = 537.10
-RESERVATION_BY_PHONE = 537.10
-
-BAGGAGE_REFUND_FEE = 303.00
-CHANGE_PERSONAL_DATA_FEE = 200.00
-EXTRA_HAND_LUGGAGE_FEE_PERCENT = 0.25
 
 BAGGAGE_COACH_FEES = {
     ("до 500 км", "≤75 кг"): (120, 170),
@@ -72,8 +58,9 @@ ANIMAL_TRANSPORT_FEES = {
 }
 
 class OrderForm(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, controller=None):
         super().__init__(parent)
+        self.controller = controller
         self.setWindowTitle("Бронирование билетов")
         self.resize(800, 600)
 
@@ -83,6 +70,7 @@ class OrderForm(QDialog):
         scroll_area.setWidgetResizable(True)
         layout = QGridLayout(scroll_widget)
 
+        # Маршрут
         route_groupbox = QGroupBox("Маршрут")
         route_layout = QGridLayout()
         self.departure_station_label = QLabel("Станция отправления:")
@@ -97,6 +85,7 @@ class OrderForm(QDialog):
         route_groupbox.setLayout(route_layout)
         layout.addWidget(route_groupbox, 0, 0, 1, 2)
 
+        # Персональные данные
         personal_groupbox = QGroupBox("Персональные данные")
         personal_layout = QGridLayout()
         self.surname_label = QLabel("Фамилия:")
@@ -160,6 +149,7 @@ class OrderForm(QDialog):
         personal_groupbox.setLayout(personal_layout)
         layout.addWidget(personal_groupbox, 1, 0, 1, 2)
 
+        # Поезд и вагон
         train_groupbox = QGroupBox("Поезд и вагон")
         train_layout = QGridLayout()
         self.train_name_label = QLabel("Поезд:")
@@ -186,6 +176,7 @@ class OrderForm(QDialog):
         train_groupbox.setLayout(train_layout)
         layout.addWidget(train_groupbox, 3, 0, 1, 2)
 
+        # Время движения
         datetime_groupbox = QGroupBox("Время движения")
         datetime_layout = QGridLayout()
         self.departure_date_label = QLabel("Дата отправления:")
@@ -212,6 +203,7 @@ class OrderForm(QDialog):
         datetime_groupbox.setLayout(datetime_layout)
         layout.addWidget(datetime_groupbox, 4, 0, 1, 2)
 
+        # Дополнительные услуги
         services_groupbox = QGroupBox("Дополнительные услуги")
         services_layout = QHBoxLayout()
         self.linen_checkbox = QCheckBox("Комплект постельного белья")
@@ -223,6 +215,7 @@ class OrderForm(QDialog):
         services_groupbox.setLayout(services_layout)
         layout.addWidget(services_groupbox, 5, 0, 1, 2)
 
+        # Льготы
         privilege_groupbox = QGroupBox("Льготы")
         privilege_layout = QVBoxLayout()
         self.privilege_none_radio = QRadioButton("Нет льготы")
@@ -238,9 +231,11 @@ class OrderForm(QDialog):
         privilege_groupbox.setLayout(privilege_layout)
         layout.addWidget(privilege_groupbox, 6, 0, 1, 2)
 
+        # Страхование
         self.insurance_checkbox = QCheckBox("Страховка (+200 руб.)")
         layout.addWidget(self.insurance_checkbox, 7, 0, 1, 2)
 
+        # Стоимость
         price_groupbox = QGroupBox("Итоговая стоимость")
         price_layout = QGridLayout()
         self.ticket_price_label = QLabel("Цена билета:")
@@ -250,15 +245,18 @@ class OrderForm(QDialog):
         price_groupbox.setLayout(price_layout)
         layout.addWidget(price_groupbox, 8, 0, 1, 2)
 
+        # Ставка НДС
         self.vat_rate_label = QLabel("Ставка НДС (%):")
         self.vat_rate_input = QLineEdit()
         layout.addWidget(self.vat_rate_label, 9, 0)
         layout.addWidget(self.vat_rate_input, 9, 1)
 
+        # Кнопка подтверждения заказа
         submit_button = QPushButton("Подтвердить заказ")
         submit_button.clicked.connect(self.submit_order)
         layout.addWidget(submit_button, 10, 0, 1, 2)
 
+        # Основная вертикальная компоновка
         vlayout = QVBoxLayout(self)
         vlayout.addWidget(scroll_area)
         self.update_place_numbers()
@@ -304,9 +302,9 @@ class OrderForm(QDialog):
             'arrival_station': self.arrival_station_input.text(),
             'train': self.train_name_input.text(),
             'departure_date': self.departure_date_edit.date().toString("yyyy-MM-dd"),  
-            'departure_time': self.departure_time_edit.time().toString("hh:mm"),      
+            'departure_time': self.departure_time_edit.time().toString("HH:mm"),      
             'arrival_date': self.arrival_date_edit.date().toString("yyyy-MM-dd"),      
-            'arrival_time': self.arrival_time_edit.time().toString("hh:mm"),           
+            'arrival_time': self.arrival_time_edit.time().toString("HH:mm"),           
             'carriage_type': self.carriage_type_combo.currentText(),
             'place_number': self.place_number_input.currentText(),
             'privilege': self.get_privilege(),
@@ -318,28 +316,14 @@ class OrderForm(QDialog):
             'carriage_number': self.carriage_number_input.text(),  
         }
 
-        ticket_controller = TicketController(DatabaseConnector())
-        available_seats = ticket_controller.find_available_seats(passenger_data['train'])
-        print(f"Доступные места: {available_seats}")
+        # Получаем уникальный номер билета
+        ticket_id = self.generate_unique_ticket_id()
 
-
-        distance = 1000  
-        wagon_category = passenger_data['carriage_type']
-        time_factor = TIME_FACTOR["weekdays"] 
-        discount = self.calculate_discount(passenger_data)
-        base_price = self.calculate_base_price(distance, wagon_category, time_factor, discount)
-
-        vat_rate = passenger_data['vat_rate']
-        insurance_cost = INSURANCE_COST if passenger_data['insurance'] else 0
-        taxes_and_fees = self.calculate_tax_and_fee(base_price, vat_rate, insurance_cost)
-
-        linen_fee = LINEN_FEE.get(wagon_category, 0) if passenger_data['linen'] else 0
-        baggage_fee = self.calculate_baggage_fee(distance) if passenger_data['baggage'] else 0
-        animal_transport_fee = ANIMAL_TRANSPORT_FEES.get("До 1000 км") if passenger_data['animal'] else 0  
-        extra_hand_luggage_fee = EXTRA_HAND_LUGGAGE_FEE_PERCENT * base_price if passenger_data['baggage'] else 0
-        total_cost = base_price + taxes_and_fees + linen_fee + baggage_fee + animal_transport_fee + extra_hand_luggage_fee
-
+        # Вычисляем полную стоимость билета
+        total_cost = self.calculate_total_cost(passenger_data)
         passenger_data['total_cost'] = total_cost
+
+        # Формируем объекты модели
         passenger_data_obj = PassengerData(**{
             'surname': passenger_data['surname'], 
             'name': passenger_data['name'], 
@@ -369,37 +353,24 @@ class OrderForm(QDialog):
             'carriage_id': carriage_id  
         })
 
-        ticket_controller.book_ticket(passenger_data_obj, train_info_obj, passenger_data['place_number'], total_cost)
-        ticket_id = self.generate_unique_ticket_id()
-        self.ticket_price_output.setText(str(total_cost))
+        # Используем контроллер для регистрации билета
+        ticket_id = self.controller.book_ticket(passenger_data_obj, train_info_obj, passenger_data['place_number'], total_cost)
+        print(f"ID забронированного билета: {ticket_id}")
+
+        # Экспорт в PDF
         self.export_to_pdf(passenger_data, ticket_id)
 
-    def calculate_base_price(self, distance, wagon_category, time_factor, discount):
-        coefficient = COEF_WAGON.get(wagon_category, 1)
-        return (distance * coefficient) * time_factor - discount
-
-    def calculate_tax_and_fee(self, base_price, vat_rate, insurance):
-        return base_price * (vat_rate / 100) + insurance
-
-    def calculate_baggage_fee(self, distance: int):
-        """
-        Рассчитывает стоимость провоза багажа в зависимости от расстояния и веса.
-        """
-        for key, fees in BAGGAGE_COACH_FEES.items():
-            dist_range, _ = key
-            if dist_range.startswith('до'):
-                max_dist = int(dist_range.split()[1])
-                if distance <= max_dist:
-                    return fees[0]
-            elif '-' in dist_range:
-                parts = dist_range.split('-')
-                start = int(parts[0].strip())
-                end = int(parts[1].split()[0].strip())
-                if start <= distance <= end:
-                    return fees[0]
-        return None
+    def calculate_total_cost(self, passenger_data):
+        """Рассчет полной стоимости билета."""
+        base_price = 1000  # Тестовая сумма
+        vat_rate = passenger_data['vat_rate']
+        insurance_cost = INSURANCE_COST if passenger_data['insurance'] else 0
+        taxes_and_fees = base_price * (vat_rate / 100) + insurance_cost
+        total_cost = base_price + taxes_and_fees
+        return total_cost
 
     def get_privilege(self):
+        """Получение выбранной льготы."""
         if self.privilege_child_radio.isChecked():
             return "Child"
         elif self.privilege_student_radio.isChecked():
@@ -411,20 +382,19 @@ class OrderForm(QDialog):
         else:
             return "NoPrivilege"
 
-    def calculate_discount(self, passenger_data):
-        privilege = passenger_data['privilege']
-        return DISCOUNTS.get(privilege, 0)
-
     def toggle_patronymic_field(self, state):
+        """Показываем или скрываем поле 'Отчество' в зависимости от чекбокса."""
         if state:
             self.patronymic_input.show()
         else:
             self.patronymic_input.hide()
 
     def generate_unique_ticket_id(self):
+        """Генерация уникального идентификатора билета."""
         return str(uuid.uuid4()).replace('-', '')[:10].upper()
 
     def export_to_pdf(self, passenger_data, ticket_id):
+        """Экспортирует билет в PDF."""
         pdf_filename = f"ticket_{ticket_id}.pdf"
         doc = SimpleDocTemplate(pdf_filename, pagesize=letter)
         styles = getSampleStyleSheet()

@@ -10,8 +10,9 @@ from database.db_setup import SessionLocal
 class LoginForm(QDialog):
     user_logged_in = pyqtSignal(int)  
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, controller=None):
         super().__init__(parent)
+        self.controller = controller  # принимаем контроллер
         self.setWindowTitle("Вход в систему")
         self.initUI()
 

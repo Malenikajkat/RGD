@@ -8,8 +8,9 @@ from database.db_setup import SessionLocal
 from models.user_model import User  
 
 class RegistrationForm(QDialog):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, controller=None):
         super().__init__(parent)
+        self.controller = controller  # получаем контроллер
         self.setWindowTitle("Регистрация пользователя")
         self.initUI()
 

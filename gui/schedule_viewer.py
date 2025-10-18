@@ -3,8 +3,9 @@ from PyQt6.QtCore import Qt
 from controllers.schedule_controller import ScheduleController
 
 class ScheduleViewer(QWidget):
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, controller=None):
         super(ScheduleViewer, self).__init__(parent)
+        self.controller = controller
         self.initUI()
         self.schedule_controller = ScheduleController()
 

@@ -3,7 +3,6 @@ from sqlalchemy.sql.expression import text
 from contextlib import contextmanager
 from database.db_setup import engine, SessionLocal
 from sqlalchemy.orm import sessionmaker
-from database.db_setup import Base
 from sqlalchemy.exc import IntegrityError
 
 logging.basicConfig(level=logging.INFO)
@@ -29,6 +28,7 @@ def session_scope():
 class DatabaseConnector:
     @staticmethod
     def initialize_schema():
+        from database.models import Base
         Base.metadata.create_all(engine)
 
     @staticmethod
@@ -93,8 +93,7 @@ class DatabaseConnector:
     @staticmethod
     def get_all_tickets():
         select_sql = '''
-        SELECT t.* 
-        FROM tickets t;
+        SELECT * FROM tickets;
         '''
         with session_scope() as session:
             result = session.execute(text(select_sql))

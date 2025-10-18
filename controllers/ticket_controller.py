@@ -7,13 +7,7 @@ class TicketController:
         self.db_connector = db_connector
 
     def book_ticket(self, passenger_data: PassengerData, train_info: TrainInfo, seat_number: str, final_price: float):
-
-
-
         place_id = self.db_connector.get_place_id_by_number(seat_number, train_info.carriage_id)
-        #if not place_id:
-           # raise ValueError("The selected seat is already taken or invalid.")
-
         ticket_dict = {
             'passenger_surname': passenger_data.surname,
             'passenger_name': passenger_data.name,
@@ -27,18 +21,19 @@ class TicketController:
             'departure_time': train_info.departure_time,
             'arrival_time': train_info.arrival_time,
             'carriage_type': train_info.carriage_type,
-            'carriage_class': '',
+            'carriage_class': train_info.carriage_class,
             'place_number': seat_number,
-            'place_id': place_id,  
+            'place_id': place_id,
             'privilege': train_info.privilege,
             'insurance': train_info.insurance,
             'base_fare': train_info.base_fare,
             'vat_rate': train_info.vat_rate,
             'final_price': final_price,
             'carriage_number': train_info.carriage_number,
-            'carriage_id': train_info.carriage_id  
+            'carriage_id': train_info.carriage_id
         }
-        self.db_connector.add_ticket(ticket_dict)
+        ticket_id = self.db_connector.add_ticket(ticket_dict)
+        return ticket_id
 
     def cancel_ticket(self, ticket_id: int):
         success = self.db_connector.cancel_ticket(ticket_id)
@@ -53,17 +48,10 @@ class TicketController:
 
     def load_tickets(self) -> List[dict]:
         tickets = self.db_connector.get_all_tickets()
-        processed_tickets = [
-            {
-                'id': t['id'],
-                'train_id': t['train_id'],  
-                'departure_station': t['departure_station'],
-                'arrival_station': t['arrival_station'],
-                'seat_number': t['place_number']
-            }
-            for t in tickets
-        ]
-        return processed_tickets
+        if not tickets:
+            print("Нет билетов в базе данных.")
+            return []
+        return tickets
 
     def update_ticket(self, ticket_id: int, updated_data: dict):
         result = self.db_connector.update_ticket(ticket_id, updated_data)
