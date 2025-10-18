@@ -94,15 +94,18 @@ QScrollBar::handle:vertical {
     min-height: 20px;
 }
 
-QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
     background: none;
 }
 
-QScrollBar::up-arrow:vertical, QScrollBar::down-arrow:vertical {
+QScrollBar::up-arrow:vertical,
+QScrollBar::down-arrow:vertical {
     background: none;
 }
 
-QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
     background: none;
 }
 
@@ -148,27 +151,33 @@ QScrollArea QScrollBar::handle:horizontal {
     min-width: 20px;
 }
 
-QScrollArea QScrollBar::add-line:vertical, QScrollArea QScrollBar::sub-line:vertical {
+QScrollArea QScrollBar::add-line:vertical,
+QScrollArea QScrollBar::sub-line:vertical {
     background: none;
 }
 
-QScrollArea QScrollBar::up-arrow:vertical, QScrollArea QScrollBar::down-arrow:vertical {
+QScrollArea QScrollBar::up-arrow:vertical,
+QScrollArea QScrollBar::down-arrow:vertical {
     background: none;
 }
 
-QScrollArea QScrollBar::add-page:vertical, QScrollArea QScrollBar::sub-page:vertical {
+QScrollArea QScrollBar::add-page:vertical,
+QScrollArea QScrollBar::sub-page:vertical {
     background: none;
 }
 
-QScrollArea QScrollBar::add-line:horizontal, QScrollArea QScrollBar::sub-line:horizontal {
+QScrollArea QScrollBar::add-line:horizontal,
+QScrollArea QScrollBar::sub-line:horizontal {
     background: none;
 }
 
-QScrollArea QScrollBar::left-arrow:horizontal, QScrollArea QScrollBar::right-arrow:horizontal {
+QScrollArea QScrollBar::left-arrow:horizontal,
+QScrollArea QScrollBar::right-arrow:horizontal {
     background: none;
 }
 
-QScrollArea QScrollBar::add-page:horizontal, QScrollArea QScrollBar::sub-page:horizontal {
+QScrollArea QScrollBar::add-page:horizontal,
+QScrollArea QScrollBar::sub-page:horizontal {
     background: none;
 }
 
@@ -197,9 +206,15 @@ QScrollArea QScrollBar::add-page:horizontal, QScrollArea QScrollBar::sub-page:ho
     max-width: 100px;
     max-height: 100px;
 }
+
+
+QMessageBox {
+    min-width: 150px;
+    min-height: 600px;
+}
 """
 
 def apply_styles(app):
-    app.setStyle("Fusion")
-    app.setPalette(app.style().standardPalette())
-    app.setStyleSheet(STYLE)
+    app.setStyle("Fusion")  
+    app.setPalette(app.style().standardPalette())  
+    app.setStyleSheet(STYLE)  

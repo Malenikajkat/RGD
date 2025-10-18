@@ -11,7 +11,7 @@ from database.db_connector import DatabaseConnector
 import os
 from dotenv import load_dotenv
 import sys
-sys.stdout.reconfigure(encoding='utf-8')  
+sys.stdout.reconfigure(encoding='utf-8')
 load_dotenv()
 
 API_KEY = os.getenv('RAILWAY_API_KEY')
@@ -48,7 +48,7 @@ def main():
         sys.exit(1)
 
     try:
-        connector = DatabaseConnector()  
+        connector = DatabaseConnector()
         log.info("Успешное подключение к базе данных.")
     except Exception as e:
         log.error(f"Ошибка при подключении к базе данных: {e}.")
