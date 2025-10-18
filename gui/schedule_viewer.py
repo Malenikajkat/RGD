@@ -1,7 +1,6 @@
-from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QTableWidget, QTableWidgetItem, QDateTimeEdit, QFrame, QCalendarWidget)
+from PyQt6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit, QTableWidget, QTableWidgetItem, QDateTimeEdit, QFrame, QCalendarWidget
 from PyQt6.QtCore import Qt
 from controllers.schedule_controller import ScheduleController
-
 
 class ScheduleViewer(QWidget):
     def __init__(self, parent=None):
@@ -12,6 +11,7 @@ class ScheduleViewer(QWidget):
     def initUI(self):
         layout = QVBoxLayout()
         self.setLayout(layout)
+
         top_panel = QHBoxLayout()
         title_label = QLabel("Расписание поездов", alignment=Qt.AlignmentFlag.AlignCenter)
         close_button = QPushButton("Закрыть")
@@ -50,23 +50,27 @@ class ScheduleViewer(QWidget):
         layout.addWidget(self.schedule_table)
 
     def swap_fields(self):
-        """Меняет местами поля "Откуда" и "Куда"."""
+        """Меняет местами поля 'Откуда' и 'Куда'."""
         temp_from = self.from_field.text()
         self.from_field.setText(self.to_field.text())
         self.to_field.setText(temp_from)
-
+       
     def fetch_schedule(self):
         """Выполняет поиск расписания по введённым данным."""
         origin = self.from_field.text().strip()
         destination = self.to_field.text().strip()
-        selected_date = self.date_edit.dateTime().toString(Qt.DateFormat.ISODate)  
+        selected_date = self.date_edit.dateTime().toString(Qt.DateFormat.ISODate)
 
         if not origin or not destination:
             print("Необходимо заполнить поля 'Откуда' и 'Куда'.")
             return
 
         print(f"Происходит поиск поездов из '{origin}' в '{destination}', дата отправления: {selected_date}.")
+        departures = self.schedule_controller.fetch_train_departures(origin, destination, selected_date)
+        print(f"Количество поездов найдено: {len(departures)}")
+        self.update_schedule(departures)
 
+    
     def update_schedule(self, departures):
         """Обновляет таблицу расписания."""
         self.schedule_table.clearContents()

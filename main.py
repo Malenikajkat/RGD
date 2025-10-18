@@ -15,21 +15,6 @@ load_dotenv()
 API_KEY = os.getenv('RAILWAY_API_KEY')
 DATABASE_URI = os.getenv('DATABASE_URI')
 
-def main():
-    logging.basicConfig(level=logging.INFO)
-    log = logging.getLogger(__name__)
-    log.info("Запуск приложения...")
-
-    # Создать схему базы данных
-    Base.metadata.create_all(engine)
-
-    # Создание экземпляра главного окна
-    app = QApplication(sys.argv)
-    main_window = MainWindow(DatabaseConnector())
-    main_window.show()
-
-    sys.exit(app.exec())
-
 setup_logging()
 log = logging.getLogger(__name__)
 

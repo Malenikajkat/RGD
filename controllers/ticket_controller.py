@@ -7,12 +7,11 @@ class TicketController:
         self.db_connector = db_connector
 
     def book_ticket(self, passenger_data: PassengerData, train_info: TrainInfo, seat_number: str, final_price: float):
-        # Получаем доступные свободные места для указанного поезда
+
         available_seats = self.find_available_seats(train_info.train_id)
         if not available_seats or seat_number not in available_seats:
             raise ValueError("Selected seat is occupied or unavailable.")
 
-        # Находим идентификатор места по выбранному номеру
         place_id = self.db_connector.get_place_id_by_number(seat_number, train_info.carriage_id)
         if not place_id:
             raise ValueError("Место не найдено в базе данных.")
@@ -32,7 +31,7 @@ class TicketController:
             'carriage_type': train_info.carriage_type,
             'carriage_class': '',
             'place_number': seat_number,
-            'place_id': place_id,  # Идентификатор места сохраняется
+            'place_id': place_id,  
             'privilege': train_info.privilege,
             'insurance': train_info.insurance,
             'base_fare': train_info.base_fare,

@@ -1,5 +1,5 @@
-from ..models.payment import Payment, make_payment
-from ..database.db_connector import DatabaseConnector
+from models.payment import Payment, make_payment
+from database.db_connector import DatabaseConnector
 
 class PaymentController:
     def __init__(self, db_connector: DatabaseConnector):
