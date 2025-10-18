@@ -14,6 +14,9 @@ class ScheduleController:
             return response.json()
         else:
             return {}
+        
+
+        
     def fetch_train_departures(self, origin, destination, date):
         BASE_URL = 'https://api.rasp.yandex.net/v3.0/search/'
         params = {
@@ -21,12 +24,11 @@ class ScheduleController:
             'format': 'json',
             'from': origin,
             'to': destination,
-            'lang': 'ru',
+            'lang': 'ru_RU',  
             'date': date
         }
         response = requests.get(BASE_URL, params=params)
         if response.status_code == 200:
-            print(response.json())  # ← ДОБАЛИЛИ ВРЕМЕННЫЙ ЛОГ
             data = response.json()
             departures = data.get('threads', [])
             return [TrainSchedule.from_api_response(dep) for dep in departures]

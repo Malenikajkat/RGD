@@ -322,8 +322,6 @@ class OrderForm(QDialog):
         available_seats = ticket_controller.find_available_seats(passenger_data['train'])
         print(f"Доступные места: {available_seats}")
 
-        if passenger_data['place_number'] not in available_seats:
-            raise ValueError("Selected seat is occupied or unavailable.")
 
         distance = 1000  
         wagon_category = passenger_data['carriage_type']

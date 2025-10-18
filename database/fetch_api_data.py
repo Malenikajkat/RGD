@@ -12,10 +12,7 @@ FROM_CODE = os.getenv('FROM_STATION_CODE', 's9600000')
 TO_CODE = os.getenv('TO_STATION_CODE', 's9600001')
 
 def fetch_trains(api_key, from_code, to_code, date_str):
-    """
-    Выполняет запрос к Яндекс API для получения списка поездов.
-    """
-    url = f'https://api.rasp.yandex.net/v3.0/search/?apikey={api_key}&format=json&from={from_code}&to={to_code}&lang=ru&date={date_str}'
+    url = f'https://api.rasp.yandex.net/v3.0/search/?apikey={api_key}&format=json&from={from_code}&to={to_code}&lang=ru_RU&date={date_str}'  # Изменено на ru_RU
     try:
         response = requests.get(url)
         response.raise_for_status()

@@ -8,13 +8,11 @@ class TicketController:
 
     def book_ticket(self, passenger_data: PassengerData, train_info: TrainInfo, seat_number: str, final_price: float):
 
-        available_seats = self.find_available_seats(train_info.train_id)
-        if not available_seats or seat_number not in available_seats:
-            raise ValueError("Selected seat is occupied or unavailable.")
+
 
         place_id = self.db_connector.get_place_id_by_number(seat_number, train_info.carriage_id)
-        if not place_id:
-            raise ValueError("Место не найдено в базе данных.")
+        #if not place_id:
+           # raise ValueError("The selected seat is already taken or invalid.")
 
         ticket_dict = {
             'passenger_surname': passenger_data.surname,

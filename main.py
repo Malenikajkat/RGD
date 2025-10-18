@@ -10,6 +10,8 @@ from database.db_connector import DatabaseConnector
 
 import os
 from dotenv import load_dotenv
+import sys
+sys.stdout.reconfigure(encoding='utf-8')  
 load_dotenv()
 
 API_KEY = os.getenv('RAILWAY_API_KEY')

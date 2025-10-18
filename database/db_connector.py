@@ -112,9 +112,11 @@ class DatabaseConnector:
 
     @staticmethod
     def get_place_id_by_number(place_number: str, carriage_id: int):
+        place_number_clean = int(place_number.split('_')[0])
+
         select_sql = '''
         SELECT id FROM places WHERE number=:number AND carriage_id=:carriage_id;
         '''
         with session_scope() as session:
-            result = session.execute(text(select_sql), {'number': place_number, 'carriage_id': carriage_id})
+            result = session.execute(text(select_sql), {'number': place_number_clean, 'carriage_id': carriage_id})
             return result.scalars().first()
