@@ -40,15 +40,20 @@ class EditOrderForm(QDialog):
         layout.addRow(saveButton)
 
         self.setLayout(layout)
-
+        
     def saveChanges(self):
         surname = self.surnameInput.text().strip()
         name = self.nameInput.text().strip()
         train_id = int(self.trainIdInput.text().strip())
         carriage_id = int(self.carriageIdInput.text().strip())
-        place_id = int(self.placeIdInput.text().strip())
+        place_id_input = self.placeIdInput.text().strip()
+
+    
+        place_id = None if place_id_input.lower() == 'none' else int(place_id_input)
+
         base_fare = float(self.baseFareInput.text().strip())
         final_price = float(self.finalPriceInput.text().strip())
+
         updated_data = {
             "passenger_surname": surname,
             "passenger_name": name,
@@ -65,6 +70,7 @@ class EditOrderForm(QDialog):
             self.accept()
         else:
             QMessageBox.warning(self, "Ошибка", "Ошибка при сохранении изменений.")
+        
 
 if __name__ == "__main__":
     app = QApplication([])

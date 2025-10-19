@@ -55,10 +55,11 @@ class TicketController:
 
     def update_ticket(self, ticket_id: int, updated_data: dict):
         result = self.db_connector.update_ticket(ticket_id, updated_data)
-        if result:
-            print(f"Билет с номером {ticket_id} успешно обновлён.")
-        else:
-            print(f"Произошла ошибка обновления билета с номером {ticket_id}. Проверьте вводимые данные.")
+        return bool(result)  # Конвертируем результат в True/False
+        #if result:
+        #    print(f"Билет с номером {ticket_id} успешно обновлён.")
+        #else:
+        #    print(f"Произошла ошибка обновления билета с номером {ticket_id}. Проверьте вводимые данные.")
 
     def check_discount(self, passenger_data: PassengerData) -> float:
         age = self.calculate_age(passenger_data.birthday)
